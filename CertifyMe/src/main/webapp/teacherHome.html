@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>CertifyMe - Teacher Dashboard</title>
+  <style>
+body {
+  font-family: "Poppins", sans-serif;
+  background: linear-gradient(rgba(0, 74, 173, 0.85), rgba(0, 74, 173, 0.8)),
+    url('https://img.freepik.com/free-vector/digital-signature-concept-illustration_114360-7880.jpg') center/cover no-repeat;
+  height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  margin: 0;
+}
+
+/* Logout Button Styling */
+.logout-btn {
+  position: absolute;
+  top: 20px;
+  right: 20px;
+  background: #ff4d4d;
+  border: none;
+  padding: 10px 18px;
+  color: white;
+  font-size: 14px;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: background-color 0.2s, color 0.2s;
+}
+.logout-btn:hover {
+  background-color: #ffd54f;
+  color: #004aad;
+}
+
+/* Main Container */
+.container {
+  background-color: #ffffff;
+  width: 800px;
+  padding: 40px;
+  border-radius: 18px;
+  text-align: center;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.25);
+  overflow: auto;
+}
+
+h2 {
+  color: #004aad;
+  margin: 0 0 20px 0;
+  font-size: 26px;
+  font-weight: 600;
+}
+
+button {
+  min-width: 180px;
+  padding: 12px;
+  margin:10px;
+  background-color: #004aad;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  font-size: 15px;
+  cursor: pointer;
+  transition: background-color 0.2s, color 0.2s;
+}
+
+button:hover {
+  background-color: #ffd54f;
+  color: #004aad;
+}
+
+.form-section {
+  display: none;
+  width: 90%;
+  text-align: left;
+  padding: 25px 50px 25px 25px;
+  border: 1px solid #ddd;
+  border-radius: 12px;
+  margin-top: 20px;
+  background: #f9f9f9;
+}
+
+input[type="text"], input[type="file"], input[type="email"] {
+  width: 100%;
+  padding: 12px;
+  border-radius: 8px;
+  border: 1px solid #ccc;
+  font-size: 14px;
+  margin: 15px 5px;
+  background: white;
+  transition: border-color 0.2s;
+}
+input[type="text"]:focus, input[type="file"]:focus, input[type="email"]:focus {
+  border-color: #004aad;
+}
+
+.form-section button {
+  width: 100%;
+  margin-top: 5px;
+}
+
+/* --- POPUP STYLING (Aesthetics and Sizing) --- */
+
+.popup {
+  display: none;
+  position: fixed;
+  top: 0; left: 0;
+  width: 100%; height: 100%;
+  background-color: rgba(0,0,0,0.85);
+  justify-content: center;
+  align-items: center;
+  opacity: 0;
+  transition: opacity 0.3s ease-in-out;
+}
+.popup[style*="display: flex"] {
+    opacity: 1;
+}
+
+/* 1. DEFAULT POPUP CONTENT (Small size for non-PDF states) */
+.popup-content {
+  background: linear-gradient(145deg, #f0f8ff, #ffffff);
+  padding: 30px;
+  width: 380px; /* Base width for small messages */
+  max-width: 90vw;
+  border-radius: 16px;
+  text-align: center;
+  box-shadow: 0 15px 40px rgba(0,0,0,0.5);
+  animation: popup-appear 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+/* 2. LARGE POPUP CONTENT (ONLY for Verify Success with PDF) */
+.popup-content:has(#pdfViewer[src]:not([src=""])) {
+  width: 550px; /* Compacted width */
+  padding: 30px; /* Reduced padding */
+  max-width: 95vw;
+  max-height: 95vh;
+  overflow-y: auto;
+  align-items: stretch;
+}
+
+/* 3. ELEMENTS STYLING */
+.popup-content h3 {
+    color: #004aad;
+    margin-top: 0;
+    margin-bottom: 10px;
+    font-size: 26px;
+    font-weight: 700;
+    text-shadow: 1px 1px 1px rgba(0, 0, 0, 0.05);
+}
+
+.popup-content p {
+    color: #444;
+    line-height: 1.6;
+    margin-bottom: 25px;
+    font-size: 16px;
+    padding: 0 10px;
+}
+.popup-content p b {
+    color: #004aad;
+}
+
+/* PDF Viewer - Height significantly reduced */
+iframe {
+  width: 100%;
+  height: 350px; /* ***REDUCED HEIGHT HERE*** */
+  border: 4px solid #f0f0f0;
+  margin-top: 15px;
+  margin-bottom: 25px;
+  border-radius: 10px;
+  box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+}
+
+/* Download Button Styling */
+.download-btn {
+  background: #4CAF50;
+  padding: 13px 30px;
+  border-radius: 8px;
+  color: white;
+  border: none;
+  margin: 0 auto 20px auto;
+  cursor: pointer;
+  font-weight: 600;
+  transition: background-color 0.2s, transform 0.2s;
+  width: 250px;
+}
+.download-btn:hover {
+    background: #3e8e41;
+    transform: translateY(-1px);
+}
+
+/* Close Button Override */
+.popup-content button[onclick="closePopup()"] {
+    background-color: #004aad;
+    width: 150px;
+    margin: 10px 10px 0 10px;
+    align-self: center;
+}
+.popup-content button[onclick="closePopup()"]:hover {
+    background-color: #003780;
+    color: white;
+}
+
+/* CRITICAL DYNAMIC HIDING LOGIC */
+.popup-content:has(#pdfViewer[src=""]) #pdfViewer,
+.popup-content:has(#pdfViewer[src=""]) #downloadBtn {
+    display: none;
+}
+
+@keyframes popup-appear {
+    0% { transform: scale(0.7); opacity: 0; }
+    100% { transform: scale(1); opacity: 1; }
+}
+  </style>
+</head>
+<body>
+
+<button class="logout-btn" onclick="logout()">Logout</button>
+
+<div class="container">
+  <h2>Teacher Dashboard</h2>
+
+  <div>
+    <button id="uploadBtn">Upload Certificate</button>
+    <button id="verifyBtn">Verify Certificate</button>
+    <button id="reuploadBtn">Reupload Certificate</button>
+  </div>
+
+  <!-- Upload Section -->
+  <div class="form-section" id="uploadSection">
+    <form id="uploadForm" enctype="multipart/form-data">
+      <label>Student Name</label>
+      <input type="text" id="studentName" name="studentName" required>
+
+      <label>Student Email</label>
+      <input type="email" id="studentEmail" name="studentEmail" required>
+
+      <label>Upload Certificate (PDF)</label>
+      <input type="file" id="certificateFile" name="certificateFile" accept="application/pdf" required>
+
+      <button type="submit">Upload</button>
+    </form>
+  </div>
+
+  <!-- Verify Section -->
+  <div class="form-section" id="verifySection">
+    <form id="verifyForm">
+      <label>Enter Verification ID</label>
+      <input type="text" id="verifyId" required>
+      <button type="submit">Verify</button>
+    </form>
+  </div>
+
+  <!-- Reupload Step 1 -->
+  <div class="form-section" id="reuploadCheckSection">
+    <form id="reuploadCheckForm">
+      <label>Enter Verification ID to Reupload</label>
+      <input type="text" id="reuploadVerifyId" required>
+      <button type="submit">Check</button>
+    </form>
+  </div>
+
+  <!-- Reupload Step 2 -->
+  <div class="form-section" id="reuploadUploadSection">
+    <form id="reuploadUploadForm" enctype="multipart/form-data">
+      <label>Student Name</label>
+      <input type="text" id="newStudentName" required>
+
+      <label>Student Email</label>
+      <input type="email" id="newStudentEmail" required>
+
+      <label>Upload New Certificate (PDF)</label>
+      <input type="file" id="newCertificateFile" accept="application/pdf" required>
+
+      <button type="submit">Upload New Certificate</button>
+    </form>
+  </div>
+</div>
+
+<!-- Popup -->
+<div class="popup" id="popup">
+  <div class="popup-content">
+    <h3 id="popupTitle"></h3>
+    <p id="popupMessage"></p>
+
+    <iframe id="pdfViewer"></iframe>
+
+    <button class="download-btn" id="downloadBtn">Download PDF</button>
+
+    <button onclick="closePopup()" style="margin-top:20px;">Close</button>
+  </div>
+</div>
+
+<script>
+// Global references for the main popup elements
+const popup = document.getElementById("popup");
+const popupTitle = document.getElementById("popupTitle");
+const popupMessage = document.getElementById("popupMessage");
+const pdfViewer = document.getElementById("pdfViewer");
+const downloadBtn = document.getElementById("downloadBtn");
+const closeBtn = popup.querySelector('button[onclick="closePopup()"]'); // Reference to the existing Close button
+
+function logout() {
+  fetch("LogoutServlet", { method: "POST" }).then(() => window.location.href = "home.html");
+}
+
+const uploadBtn = document.getElementById("uploadBtn");
+const verifyBtn = document.getElementById("verifyBtn");
+const reuploadBtn = document.getElementById("reuploadBtn");
+
+const uploadSection = document.getElementById("uploadSection");
+const verifySection = document.getElementById("verifySection");
+const reuploadCheckSection = document.getElementById("reuploadCheckSection");
+const reuploadUploadSection = document.getElementById("reuploadUploadSection");
+
+uploadBtn.onclick = () => { hideAll(); uploadSection.style.display = "block"; };
+verifyBtn.onclick = () => { hideAll(); verifySection.style.display = "block"; };
+reuploadBtn.onclick = () => { hideAll(); reuploadCheckSection.style.display = "block"; };
+
+function hideAll() {
+  uploadSection.style.display = "none";
+  verifySection.style.display = "none";
+  reuploadCheckSection.style.display = "none";
+  reuploadUploadSection.style.display = "none";
+}
+
+function closePopup() {
+    popup.style.display = "none";
+    // Clean up any temporary reupload confirmation button added
+    const confirmButton = document.getElementById('reuploadConfirmBtn');
+    if (confirmButton) {
+        confirmButton.remove();
+    }
+    // Restore default state if necessary
+    pdfViewer.src = "";
+    downloadBtn.style.display = "none";
+}
+
+function generateVerificationId() {
+  const chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
+  let id = "VER";
+  for (let i = 0; i < 6; i++) id += chars[Math.floor(Math.random() * chars.length)];
+  return id;
+}
+
+/* UPLOAD */
+document.getElementById("uploadForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+
+  const vid = generateVerificationId();
+  const formData = new FormData();
+  formData.append("studentName", studentName.value);
+  formData.append("studentEmail", studentEmail.value);
+  formData.append("verificationId", vid);
+  formData.append("certificateFile", certificateFile.files[0]);
+
+  const res = await fetch("UploadCertificateServlet", { method: "POST", body: formData });
+  const txt = await res.text();
+
+  // Ensure only necessary elements are shown for simple messages
+  pdfViewer.src = "";
+  downloadBtn.style.display = "none";
+
+  if (txt.includes("SUCCESS")) {
+    popupTitle.innerText = "Upload Successful!";
+    popupMessage.innerText = "Verification ID: " + vid;
+  } else {
+    popupTitle.innerText = "Upload Failed!";
+    popupMessage.innerText = "Something went wrong.";
+  }
+  document.getElementById("popup").style.display = "flex";
+});
+
+/* VERIFY (CASE-SENSITIVE + CLEAR INPUT) */
+document.getElementById("verifyForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+
+  const verifyInput = document.getElementById("verifyId");
+  const vid = verifyInput.value.trim();
+
+  verifyInput.value = "";
+
+  const response = await fetch("VerifyCertificateServlet?verifyId=" + vid);
+  const text = await response.text();
+
+  const popup = document.getElementById("popup");
+  const pdfViewer = document.getElementById("pdfViewer");
+  const downloadBtn = document.getElementById("downloadBtn");
+
+  if (text.startsWith("FOUND")) {
+    const p = text.split("::");
+
+    popupTitle.innerText = "Certificate Details";
+    popupMessage.innerHTML = `
+      <b>Student Name:</b> ${p[1]}<br>
+      <b>Date:</b> ${p[2]}<br>
+      <b>Uploaded By:</b> ${p[3]}
+    `;
+
+    const pdf64 = p[4];
+    pdfViewer.src = "data:application/pdf;base64," + pdf64;
+
+    downloadBtn.style.display = "block";
+    downloadBtn.onclick = () => {
+      const a = document.createElement("a");
+      a.href = "data:application/pdf;base64," + pdf64;
+      a.download = "certificate.pdf";
+      a.click();
+    };
+
+  } else {
+    popupTitle.innerText = "Invalid ID!";
+    popupMessage.innerText = "Certificate not found.";
+    pdfViewer.src = "";
+    downloadBtn.style.display = "none";
+  }
+
+  popup.style.display = "flex";
+});
+
+/* REUPLOAD STEP 1 - REPLACING confirm() with Custom Popup */
+document.getElementById("reuploadCheckForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const vid = document.getElementById("reuploadVerifyId").value.trim();
+
+  const res = await fetch("VerifyCertificateServlet?verifyId=" + vid);
+  const txt = await res.text();
+
+  pdfViewer.src = ""; // Ensure PDF elements are hidden
+  downloadBtn.style.display = "none";
+  
+  if (txt.startsWith("FOUND")) {
+    
+    // --- Custom Confirmation Popup Logic ---
+    window.reuploadOldId = vid; // Store ID for step 2
+
+    popupTitle.innerText = "Certificate Found!";
+    popupMessage.innerText = "Do you want to proceed with deleting the old certificate and uploading a new one?";
+    
+    // 1. Create a "Confirm Reupload" button
+    const confirmButton = document.createElement("button");
+    confirmButton.id = "reuploadConfirmBtn";
+    confirmButton.innerText = "Confirm Reupload";
+    confirmButton.style.backgroundColor = "#ff4d4d"; // Red for a destructive action
+    confirmButton.style.marginTop = "10px"; // Spacing
+
+    // 2. Define the action when confirmed
+    confirmButton.onclick = () => {
+        closePopup();
+        reuploadCheckSection.style.display = "none";
+        reuploadUploadSection.style.display = "block";
+    };
+
+    // 3. Insert the new button BEFORE the existing "Close" button
+    popup.querySelector(".popup-content").insertBefore(confirmButton, closeBtn);
+
+    // 4. Show the popup
+    popup.style.display = "flex";
+
+  } else {
+    // Original alert logic, but using the popup for consistency
+    popupTitle.innerText = "Verification ID Error!";
+    popupMessage.innerText = "Verification ID does not exist!";
+    popup.style.display = "flex";
+  }
+});
+
+/* REUPLOAD STEP 2 */
+document.getElementById("reuploadUploadForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+
+  const newVid = generateVerificationId();
+
+  const formData = new FormData();
+  formData.append("oldVerificationId", window.reuploadOldId);
+  formData.append("verificationId", newVid);
+  formData.append("studentName", newStudentName.value);
+  formData.append("studentEmail", newStudentEmail.value);
+  formData.append("certificateFile", newCertificateFile.files[0]);
+
+  const res = await fetch("UploadCertificateServlet", { method: "POST", body: formData });
+  const txt = await res.text();
+
+  // Ensure only necessary elements are shown for simple messages
+  pdfViewer.src = "";
+  downloadBtn.style.display = "none";
+
+  popupTitle.innerText = txt.includes("SUCCESS") ? "Reupload Successful!" : "Reupload Failed!";
+  popupMessage.innerText = txt.includes("SUCCESS") ? "New Verification ID: " + newVid : "Error during reupload process.";
+
+  document.getElementById("popup").style.display = "flex";
+
+  hideAll();
+});
+</script>
+
+</body>
+</html>

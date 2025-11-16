@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CertifyMe – Digital Certificate Verification System</title>
+
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;500;600&display=swap" rel="stylesheet" />
+
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: "Poppins", sans-serif;
+      scrollbar-width: none;
+    }
+
+    body {
+      background-color: #f4f8ff;
+      color: #333;
+    }
+
+    /* ---------- HEADER ---------- */
+    header {
+      background-color: #004aad;
+      color: white;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 1rem 3rem;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.2);
+    }
+
+    .logo {
+      font-size: 1.6rem;
+      font-weight: 600;
+      letter-spacing: 0.5px;
+      cursor: pointer;
+    }
+
+    nav ul {
+      display: flex;
+      list-style: none;
+      gap: 2rem;
+    }
+
+    nav a {
+      text-decoration: none;
+      color: white;
+      font-weight: 500;
+      transition: color 0.3s;
+    }
+
+    nav a:hover {
+      color: #ffd54f;
+    }
+
+    /* ---------- HERO SECTION ---------- */
+    .hero {
+      background: linear-gradient(rgba(0, 74, 173, 0.85), rgba(0, 74, 173, 0.8)),
+        url('https://img.freepik.com/free-vector/digital-signature-concept-illustration_114360-7880.jpg') center/cover no-repeat;
+      color: white;
+      text-align: center;
+      padding: 6rem 2rem;
+    }
+
+    .hero h2 {
+      font-size: 2.5rem;
+      margin-bottom: 1rem;
+    }
+
+    .hero p {
+      font-size: 1.1rem;
+      margin-bottom: 2rem;
+    }
+
+    .hero button {
+      background-color: #ffd54f;
+      border: none;
+      padding: 0.9rem 2rem;
+      border-radius: 30px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+
+    .hero button:hover {
+      background-color: white;
+      color: #004aad;
+    }
+
+    /* ---------- HOW IT WORKS ---------- */
+    .how-it-works {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 2rem;
+      padding: 4rem 2rem;
+      text-align: center;
+    }
+
+    .step {
+      background-color: white;
+      width: 280px;
+      padding: 2rem;
+      border-radius: 15px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    }
+
+    .step h4 {
+      color: #004aad;
+      margin-bottom: 0.5rem;
+    }
+
+    /* ---------- FOOTER ---------- */
+    footer {
+      background-color: #002e73;
+      color: #fff;
+      text-align: center;
+      padding: 1.5rem;
+      font-size: 0.9rem;
+    }
+
+    footer a {
+      color: #ffd54f;
+      text-decoration: none;
+      margin: 0 5px;
+    }
+
+    footer a:hover {
+      text-decoration: underline;
+    }
+
+    /* ---------- RESPONSIVE ---------- */
+    @media (max-width: 768px) {
+      header {
+        flex-direction: column;
+        gap: 1rem;
+        text-align: center;
+      }
+
+      nav ul {
+        flex-direction: column;
+        gap: 1rem;
+      }
+
+      .hero h2 {
+        font-size: 2rem;
+      }
+
+      .hero p {
+        font-size: 1rem;
+      }
+
+      .how-it-works {
+        flex-direction: column;
+        align-items: center;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <!-- HEADER -->
+  <header>
+    <div class="logo" onclick="goHome()">CertifyMe</div>
+    <nav>
+      <ul>
+        <li><a href="login.html">Login</a></li>
+  
+        
+      </ul>
+    </nav>
+  </header>
+
+  <!-- HERO SECTION -->
+  <section class="hero">
+    <h2>Digital Certificate Verification System</h2>
+    <p>Ensure authenticity and trust — upload and verify certificates digitally with unique verification numbers.</p>
+    <button onclick="uploadClick()"><a href="login.html" style="color: black; text-decoration:none; font-size:16px;">Get Started</a></button>
+  </section>
+
+  <!-- HOW IT WORKS -->
+  <section class="how-it-works">
+    <div class="step">
+      <h4>1️⃣ Register</h4>
+      <p>Teachers or Students must register to access upload and verification services.</p>
+    </div>
+    <div class="step">
+      <h4>2️⃣ Upload</h4>
+      <p>Registered teachers can upload certificates and generate unique verification IDs.</p>
+    </div>
+    <div class="step">
+      <h4>3️⃣ Verify</h4>
+      <p>Anyone can verify certificates instantly after registration and login.</p>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer>
+    <p>📧 support@certifyme.com | ☎ +91 8317601030</p>
+    <p>
+      <a href="#">Terms of Use</a> |
+      <a href="#">Privacy Policy</a>
+    </p>
+    <p>©️ 2025 CertifyMe. All Rights Reserved.</p>
+  </footer>
+
+  <!-- ---------- JAVASCRIPT ---------- -->
+  <script>
+    // Simulated user registration state (for demo)
+    let isRegistered = false; // Change to true after registration in Django
+
+    function goHome() {
+      window.location.href = "login.html";
+    }
+
+    /*function verifyClick() {
+      if (!isRegistered) {
+        alert("Please register first to verify certificates.");
+        window.location.href = "registration.html";
+      } else {
+        window.location.href = "verify.html";
+      }
+    }
+
+     function uploadClick() {
+      if (!isRegistered) {
+        alert("You need to register before uploading certificates.");
+        window.location.href = "registration.html";
+      } else {
+        window.location.href = "upload.html";
+      }
+    }*/
+  </script>
+</body>
+</html>
